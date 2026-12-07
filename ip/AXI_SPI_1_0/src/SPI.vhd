@@ -22,6 +22,7 @@
 
 library ieee;
 use ieee.std_logic_1164.all;
+use ieee.numeric_std.all;
 
 entity SPI is
   generic (
@@ -54,7 +55,8 @@ entity SPI is
     SPI_WRITE_DATA_I : in std_logic_vector(15 downto 0);
     --! Dato leído por SPI.
     SPI_READ_DATA_O : out std_logic_vector(15 downto 0);
-
+    --! Valor con el divisor de frecuencia para el SPI.
+    DIV_FREQ_I : in std_logic_vector(7 downto 0);
     -- SPI
     --! Señal de reloj del SPI.
     SCK_O : out std_logic;
@@ -99,9 +101,9 @@ architecture rtl of SPI is
   --! Número de ciclos de reloj para un periodo del SPI.
   constant C_PULSES_PERIOD : integer := G_FPGA_FREQ/G_FREQ_SPI;
   --! Contador de medio periodo de SPI.
-  constant C_SPI_MID_PERIOD : integer := C_PULSES_PERIOD/2;
+  -- constant C_SPI_MID_PERIOD : integer := C_PULSES_PERIOD/2;
   --! Contador de ciclos de reloj para medio periodo.
-  signal r_sck_cont : integer range 0 to C_SPI_MID_PERIOD;
+  signal r_sck_cont : integer range 0 to 2**DIV_FREQ_I'length;
 
   --! Señal de reloj del SPI.
   signal s_sck : std_logic;
@@ -123,6 +125,8 @@ architecture rtl of SPI is
 
   --! Constante con 8 ceros.
   constant ZEROS : std_logic_vector(7 downto 0) := (others => '0');
+
+  signal r_sck_div : integer range 0 to 2 ** DIV_FREQ_I'length;
 
 begin
 
@@ -154,8 +158,10 @@ begin
     if rising_edge(CLK_I) then
       if RST_N_I = '0' then
         re_state <= SM_IDLE;
+
       elsif EN_I = '1' then
         case re_state is
+          
           when SM_IDLE =>
             re_state <= SM_IDLE;
             if s_spi8_write = '1' then
@@ -209,6 +215,25 @@ begin
     end if;
   end process;
 
+  --! Este process hace las funciones de divisor de frecuencia.
+  DIVISOR_FRECUENCIA : process (CLK_I)
+  begin
+    if rising_edge(CLK_I) then
+      if RST_N_I = '0' then
+        r_sck_div <= 0;
+      elsif EN_I = '1' then
+        if re_state = SM_IDLE or re_state = SM_WAIT_FINISH then
+          r_sck_div <= 0;
+        else
+          r_sck_div <= r_sck_div + 1;
+          if r_sck_div >= to_integer(unsigned(DIV_FREQ_I)) - 1 then
+            r_sck_div <= 0;
+          end if;
+        end if;
+      end if;
+    end if;
+  end process;
+
   --! @brief Este process cuenta una el número de flancos de reloj para
   --! generar la mitad del periodo del reloj del SPI.
   CONTADOR_RELOJ : process (CLK_I)
@@ -220,9 +245,11 @@ begin
         if re_state = SM_IDLE or re_state = SM_WAIT_FINISH then
           r_sck_cont <= 0;
         else
-          r_sck_cont <= r_sck_cont + 1;
-          if r_sck_cont >= C_SPI_MID_PERIOD - 1 then
-            r_sck_cont <= 0;
+          if r_sck_div >= to_integer(unsigned(DIV_FREQ_I)) - 1 then
+            r_sck_cont <= r_sck_cont + 1;
+            if r_sck_cont >= to_integer(unsigned('0' & DIV_FREQ_I(DIV_FREQ_I'high - 1 downto 1))) - 1 then
+              r_sck_cont <= 0;
+            end if;
           end if;
         end if;
       end if;
@@ -242,7 +269,7 @@ begin
         if re_state = SM_IDLE or re_state = SM_WAIT_FINISH then
           s_sck <= '0';
         else
-          if r_sck_cont >= C_SPI_MID_PERIOD - 1 then
+          if r_sck_cont >= to_integer(unsigned('0' & DIV_FREQ_I(DIV_FREQ_I'high - 1 downto 1))) - 1 then
             s_sck <= not s_sck;
           end if;
         end if;

@@ -25,7 +25,8 @@
 --!     { "name": "W16",   		"bits": 1, "attr": "w", "type": 6 },
 --!     { "name": "MODO",   		"bits": 2, "attr": "w", "type": 7 },
 --!     { "name": "MLSB",   		"bits": 1, "attr": "w", "type": 3 },
---!     { "name": "Reserved",   "bits": 26, "attr": "", "type":"not used" }
+--!     { "name": "FRDIV",   		"bits": 8, "attr": "w", "type": 5 },
+--!     { "name": "Reserved",   "bits": 18, "attr": "", "type":"not used" }
 --! ]}
 --! | Modo | Valor |
 --! |------|-------|
@@ -471,6 +472,7 @@ begin
       SPI_WRITE16_I    => slv_reg0(2),
       MODO_I           => slv_reg0(4 downto 3),
       MSB_LSB_I        => slv_reg0(5),
+      DIV_FREQ_I       => slv_reg0(13 downto 6),
       SPI_WRITE_DATA_I => slv_reg1(15 downto 0),
       SPI_READ_DATA_O  => slv_reg2(15 downto 0),
       CS               => s_CS,

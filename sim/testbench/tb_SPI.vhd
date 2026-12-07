@@ -43,6 +43,7 @@ begin
       MSB_LSB_I        => '0',
       SPI_WRITE_DATA_I => SPI_WRITE_DATA_I,
       SPI_READ_DATA_O  => SPI_READ_DATA_O,
+      DIV_FREQ_I => std_logic_vector(to_unsigned(100, 8)),
       CS               => CS,
       SCK_O            => SCK_O,
       MOSI_O           => MOSI_O,

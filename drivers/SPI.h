@@ -59,7 +59,16 @@ class SPI
 {
 private:
     // Esta es la dirección del SPI.
-    int _address = 0;
+    uint32_t _address = 0;
+    // Frecuencia base.
+    uint32_t _frequency_base = 100000000;
+
+    /**
+     * @brief Configuración de la frecuencia del SPI.
+     * 
+     * @param div_freq Valor del divisor de frecuencia.
+     */
+    void configureFreq(uint32_t div_freq);
 
     /**
      * @brief Configuración del orden de lectura/escritura.
@@ -94,6 +103,26 @@ public:
      * @param address Dirección del bloque IP.
      */
     SPI(uint32_t address);
+
+    /**
+     * @brief Constructor de la clase.
+     *
+     * @code {.C++}
+     *
+     * #include "xparameters.h"
+     *
+     * #include "SPI.h"
+     *
+     * #define ADDRESS XPAR_AXI_SPI_0_S_AXI_BASEADDR
+     *
+     * SPI SPI(ADDRESS, 100000000);
+     * @endcode
+     *
+     *
+     * @param address Dirección del bloque IP.
+     * @param frequency_base Frecuencia base de alimentación del bloque IP.
+     */
+    SPI(uint32_t address, uint32_t frequency_base);
 
     /**
      * @brief Desctructor de la clase.

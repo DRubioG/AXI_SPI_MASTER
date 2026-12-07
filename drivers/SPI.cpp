@@ -45,6 +45,16 @@ SPI::SPI(uint32_t address)
     _address = address;
 }
 
+// Constructor de la clase.
+SPI::SPI(uint32_t address, uint32_t frequency_base)
+{
+    // Asignación de la dirección.
+    _address = address;
+
+    // Asignación de la frecuencia.
+    _frequency_base = frequency_base;
+}
+
 // Desctructor de la clase.
 SPI::~SPI()
 {
@@ -62,6 +72,8 @@ void SPI::begin()
 // Este método inicializa el SPI con los parámetros de entrada.
 void SPI::beginTransaction(const SPISettings &settings)
 {
+    // Configuración de la frecuencia.
+    configureFreq(_frequency_base/settings.clock);
     // Configuración del orden de lectura/escritura.
     configureBitOrder(settings.bitOrder);
     // Configuración del modo del SPI.
