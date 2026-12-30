@@ -8,6 +8,21 @@
  */
 #include "SPI.h"
 
+// Configuración de la frecuencia del SPI.
+void SPI::configureFreq(uint32_t div_freq)
+{
+    // Lectura del valor del registro.
+    uint32_t reg = Xil_In32(_address + CNTRL_REG);
+
+    // Limpiar el registro que se ve a escribir.
+    uint32_t reg_blank = reg & ~0x3FC0;
+
+    // Creación del valor a escribir en memoria.
+    uint32_t write_reg = reg_blank | (div_freq << DIV_FREQ_BIT);
+    // Escritura del valor del registro de configuración.
+    Xil_Out32(_address + CNTRL_REG, write_reg);
+}
+
 // Configuración del orden de lectura/escritura.
 void SPI::configureBitOrder(BitOrder order)
 {
@@ -73,7 +88,7 @@ void SPI::begin()
 void SPI::beginTransaction(const SPISettings &settings)
 {
     // Configuración de la frecuencia.
-    configureFreq(_frequency_base/settings.clock);
+    configureFreq(_frequency_base / settings.clock);
     // Configuración del orden de lectura/escritura.
     configureBitOrder(settings.bitOrder);
     // Configuración del modo del SPI.

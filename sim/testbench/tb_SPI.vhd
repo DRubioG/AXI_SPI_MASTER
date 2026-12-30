@@ -29,21 +29,20 @@ begin
 
   SPI_inst : entity work.SPI
     generic map(
-      G_FPGA_FREQ => G_FPGA_FREQ,
-      G_FREQ_SPI  => G_FREQ_SPI
+      G_FPGA_FREQ => G_FPGA_FREQ
     )
     port map
     (
       CLK_I            => CLK_I,
       RST_N_I          => RST_N_I,
       EN_I             => EN_I,
-      SPI_WRITE8_I     => SPI_WRITE8_I ,
+      SPI_WRITE8_I     => SPI_WRITE8_I,
       SPI_WRITE16_I    => SPI_WRITE16_I,
       MODO_I           => MODO,
       MSB_LSB_I        => '0',
       SPI_WRITE_DATA_I => SPI_WRITE_DATA_I,
       SPI_READ_DATA_O  => SPI_READ_DATA_O,
-      DIV_FREQ_I => std_logic_vector(to_unsigned(100, 8)),
+      DIV_FREQ_I       => std_logic_vector(to_unsigned(255, 8)),
       CS               => CS,
       SCK_O            => SCK_O,
       MOSI_O           => MOSI_O,

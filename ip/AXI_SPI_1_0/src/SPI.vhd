@@ -27,9 +27,9 @@ use ieee.numeric_std.all;
 entity SPI is
   generic (
     --! Frecuencia de reloj del módulo.
-    G_FPGA_FREQ : integer := 100_000_000;
-    --! Frecuencia del SPI.
-    G_FREQ_SPI : integer := 1_000_000
+    --! Nota: este genérico se tiene que mantener para que pueda pasar el valor de la 
+    --! frecuencia del reloj que tiene el módulo SPI.
+    G_FPGA_FREQ : integer := 100_000_000
   );
   port (
     --! Este es el reloj del módulo.
@@ -98,35 +98,29 @@ architecture rtl of SPI is
   constant C_DATA8 : integer := 8;
   --! Tamaño de datos de 16 bits.
   constant C_DATA16 : integer := 16;
-  --! Número de ciclos de reloj para un periodo del SPI.
-  constant C_PULSES_PERIOD : integer := G_FPGA_FREQ/G_FREQ_SPI;
-  --! Contador de medio periodo de SPI.
-  -- constant C_SPI_MID_PERIOD : integer := C_PULSES_PERIOD/2;
   --! Contador de ciclos de reloj para medio periodo.
-  signal r_sck_cont : integer range 0 to 2**DIV_FREQ_I'length;
+  signal r_sck_cont : integer range 0 to 2 ** DIV_FREQ_I'length;
 
   --! Señal de reloj del SPI.
   signal s_sck : std_logic;
   --! Señales con los detectores de flancos para el SPI.
   signal s_rise_edge, s_fall_edge : std_logic;
   --! Registro con los datos de escritura y lectura.
-  signal r_write, r_read : std_logic_vector(15 downto 0);
+  signal r_write, r_read : std_logic_vector(SPI_WRITE_DATA_I'range);
 
   --! Contador para reiniciar la máquina de estados.
-  signal r_cont_wait : integer range 0 to C_PULSES_PERIOD;
+  signal r_cont_wait : integer range 0 to 2 ** DIV_FREQ_I'length;
   --! Modo 0 de operación del SPI.
-  constant C_MODO_0 : std_logic_vector(1 downto 0) := "00";
+  constant C_MODO_0 : std_logic_vector(MODO_I'range) := "00";
   --! Modo 1 de operación del SPI.
-  constant C_MODO_1 : std_logic_vector(1 downto 0) := "01";
+  constant C_MODO_1 : std_logic_vector(MODO_I'range) := "01";
   --! Modo 2 de operación del SPI.
-  -- constant C_MODO_2 : std_logic_vector(1 downto 0) := "10";
+  -- constant C_MODO_2 : std_logic_vector(MODO_I'range) := "10";
   --! Modo 3 de operación del SPI.
-  -- constant C_MODO_3 : std_logic_vector(1 downto 0) := "11";
+  -- constant C_MODO_3 : std_logic_vector(MODO_I'range) := "11";
 
   --! Constante con 8 ceros.
   constant ZEROS : std_logic_vector(7 downto 0) := (others => '0');
-
-  signal r_sck_div : integer range 0 to 2 ** DIV_FREQ_I'length;
 
 begin
 
@@ -161,7 +155,7 @@ begin
 
       elsif EN_I = '1' then
         case re_state is
-          
+
           when SM_IDLE =>
             re_state <= SM_IDLE;
             if s_spi8_write = '1' then
@@ -204,32 +198,13 @@ begin
 
           when SM_WAIT_FINISH =>
             re_state <= SM_WAIT_FINISH;
-            if r_cont_wait >= C_PULSES_PERIOD - 1 then
+            if r_cont_wait >= to_integer('0' & unsigned(DIV_FREQ_I(DIV_FREQ_I'length - 1 downto 1))) - 1 then
               re_state <= SM_IDLE;
             end if;
 
           when others =>
             re_state <= SM_IDLE;
         end case;
-      end if;
-    end if;
-  end process;
-
-  --! Este process hace las funciones de divisor de frecuencia.
-  DIVISOR_FRECUENCIA : process (CLK_I)
-  begin
-    if rising_edge(CLK_I) then
-      if RST_N_I = '0' then
-        r_sck_div <= 0;
-      elsif EN_I = '1' then
-        if re_state = SM_IDLE or re_state = SM_WAIT_FINISH then
-          r_sck_div <= 0;
-        else
-          r_sck_div <= r_sck_div + 1;
-          if r_sck_div >= to_integer(unsigned(DIV_FREQ_I)) - 1 then
-            r_sck_div <= 0;
-          end if;
-        end if;
       end if;
     end if;
   end process;
@@ -245,11 +220,9 @@ begin
         if re_state = SM_IDLE or re_state = SM_WAIT_FINISH then
           r_sck_cont <= 0;
         else
-          if r_sck_div >= to_integer(unsigned(DIV_FREQ_I)) - 1 then
-            r_sck_cont <= r_sck_cont + 1;
-            if r_sck_cont >= to_integer(unsigned('0' & DIV_FREQ_I(DIV_FREQ_I'high - 1 downto 1))) - 1 then
-              r_sck_cont <= 0;
-            end if;
+          r_sck_cont <= r_sck_cont + 1;
+          if r_sck_cont >= to_integer(unsigned('0' & DIV_FREQ_I(DIV_FREQ_I'length - 1 downto 1))) - 1 then
+            r_sck_cont <= 0;
           end if;
         end if;
       end if;
@@ -269,7 +242,7 @@ begin
         if re_state = SM_IDLE or re_state = SM_WAIT_FINISH then
           s_sck <= '0';
         else
-          if r_sck_cont >= to_integer(unsigned('0' & DIV_FREQ_I(DIV_FREQ_I'high - 1 downto 1))) - 1 then
+          if r_sck_cont >= to_integer(unsigned('0' & DIV_FREQ_I(DIV_FREQ_I'length - 1 downto 1))) - 1 then
             s_sck <= not s_sck;
           end if;
         end if;
@@ -358,6 +331,7 @@ begin
     if rising_edge(CLK_I) then
       if RST_N_I = '0' then
         r_read <= (others => '0');
+        
       elsif EN_I = '1' then
         if re_state = SM_WAIT8 or re_state = SM_WAIT16 then
           r_read <= (others => '0');

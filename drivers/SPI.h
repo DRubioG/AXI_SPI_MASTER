@@ -20,6 +20,7 @@
 #define WRITE16_BIT 2
 #define MODE_BIT 3
 #define MLSB_BIT 5
+#define DIV_FREQ_BIT 6
 
 // Read Register
 #define RDY_BIT 16
@@ -65,21 +66,21 @@ private:
 
     /**
      * @brief Configuración de la frecuencia del SPI.
-     * 
+     *
      * @param div_freq Valor del divisor de frecuencia.
      */
     void configureFreq(uint32_t div_freq);
 
     /**
      * @brief Configuración del orden de lectura/escritura.
-     * 
+     *
      * @param order Ordenación del bit de escritura/lectura.
      */
     void configureBitOrder(BitOrder order);
-    
+
     /**
      * @brief Configuración del modo del SPI.
-     * 
+     *
      * @param mode Modo del SPI.
      */
     void configureMode(SPIMode mode);
@@ -87,6 +88,8 @@ private:
 public:
     /**
      * @brief Constructor de la clase.
+     * 
+     * Fecuencia base: 100MHz.
      *
      * @code {.C++}
      *

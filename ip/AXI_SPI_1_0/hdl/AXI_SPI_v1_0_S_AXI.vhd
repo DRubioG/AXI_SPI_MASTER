@@ -68,8 +68,6 @@ entity AXI_SPI_v1_0_S_AXI is
     -- Users to add parameters here
     --! Frecuencia de reloj del módulo.
     G_FPGA_FREQ : integer := 100_000_000;
-    --! Frecuencia del SPI.
-    G_FREQ_SPI : integer := 1_000_000;
     -- User parameters ends
     -- Do not modify the parameters beyond this line
 
@@ -460,8 +458,7 @@ begin
 
   SPI_inst : entity work.SPI
     generic map(
-      G_FPGA_FREQ => G_FPGA_FREQ,
-      G_FREQ_SPI  => G_FREQ_SPI
+      G_FPGA_FREQ => G_FPGA_FREQ
     )
     port map
     (
