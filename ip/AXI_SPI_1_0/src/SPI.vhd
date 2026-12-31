@@ -56,7 +56,7 @@ entity SPI is
     --! Dato leído por SPI.
     SPI_READ_DATA_O : out std_logic_vector(15 downto 0);
     --! Valor con el divisor de frecuencia para el SPI.
-    DIV_FREQ_I : in std_logic_vector(7 downto 0);
+    DIV_FREQ_I : in std_logic_vector(15 downto 0);
     -- SPI
     --! Señal de reloj del SPI.
     SCK_O : out std_logic;

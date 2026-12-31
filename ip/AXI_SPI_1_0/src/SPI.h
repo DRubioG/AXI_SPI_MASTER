@@ -8,7 +8,10 @@
  */
 #include "xil_io.h"
 
-// Registers
+// Frecuencia base.
+#define BASE_FREQ 1000000
+
+// Registro
 #define BASE_REG 0x00
 #define CNTRL_REG BASE_REG + 0x00
 #define WRITE_REG BASE_REG + 0x04

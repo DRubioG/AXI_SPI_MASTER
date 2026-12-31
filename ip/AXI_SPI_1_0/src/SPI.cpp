@@ -58,6 +58,9 @@ SPI::SPI(uint32_t address)
 {
     // Asignación de la dirección.
     _address = address;
+
+    // Configuración de la frecuencia.
+    configureFreq(_frequency_base / BASE_FREQ);
 }
 
 // Constructor de la clase.
@@ -68,6 +71,9 @@ SPI::SPI(uint32_t address, uint32_t frequency_base)
 
     // Asignación de la frecuencia.
     _frequency_base = frequency_base;
+
+    // Configuración de la frecuencia.
+    configureFreq(_frequency_base / BASE_FREQ);
 }
 
 // Desctructor de la clase.
@@ -93,7 +99,8 @@ void SPI::beginTransaction(const SPISettings &settings)
     configureBitOrder(settings.bitOrder);
     // Configuración del modo del SPI.
     configureMode(settings.mode);
-    // Habilitación del SPI.
+
+    // Habilitación del módulo.
     begin();
 }
 
@@ -163,7 +170,7 @@ uint16_t SPI::transfer16(uint16_t value)
     // Bajar el valor de la escritura.
     Xil_Out32(_address + CNTRL_REG, reg);
     // Esperar a que SPI termine.
-    while ((Xil_In32(_address + READ_REG) >> RDY_BIT) & 0x1 == 0)
+    while (((Xil_In32(_address + READ_REG) >> RDY_BIT) & 0x1) == 0)
         ;
     // Dato leído.
     uint16_t read_data = Xil_In32(_address + READ_REG) & 0xFFFF;
